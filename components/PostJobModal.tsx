@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Briefcase, MapPin, Calendar, DollarSign, CheckCircle2, Loader2 } from 'lucide-react';
+import { createPostedJob } from '@/lib/api';
+import { useAuth } from '@/components/AuthProvider';
 
 interface PostJobModalProps {
   isOpen: boolean;
@@ -23,6 +25,7 @@ const CATEGORIES = [
 
 export default function PostJobModal({ isOpen, onClose }: PostJobModalProps) {
   const router = useRouter();
+  const { user } = useAuth();
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [location, setLocation] = useState('');
@@ -31,6 +34,7 @@ export default function PostJobModal({ isOpen, onClose }: PostJobModalProps) {
   const [description, setDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const resetForm = () => {
     setTitle('');
@@ -47,14 +51,33 @@ export default function PostJobModal({ isOpen, onClose }: PostJobModalProps) {
     onClose();
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !location.trim()) return;
     setSubmitting(true);
-    setTimeout(() => {
-      setSubmitting(false);
+    setError(null);
+    try {
+      await createPostedJob({
+        buyerId: user?.email,
+        buyerName: user?.name || 'Marketplace Buyer',
+        title: title.trim(),
+        category,
+        location: location.trim(),
+        budget: budget ? Number(budget) : undefined,
+        scheduledDate: scheduledDate || undefined,
+        description: description.trim() || undefined,
+      });
       setSubmitted(true);
-    }, 600);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to post job. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleViewPostedJobs = () => {
+    handleClose();
+    router.push('/posted-jobs');
   };
 
   const handleFindWorkers = () => {
@@ -105,10 +128,10 @@ export default function PostJobModal({ isOpen, onClose }: PostJobModalProps) {
                 </p>
                 <div className="flex items-center justify-center gap-3 pt-2">
                   <button
-                    onClick={handleClose}
-                    className="px-4 py-2.5 rounded-full text-sm font-medium text-gray-600 dark:text-zinc-300 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors"
+                    onClick={handleViewPostedJobs}
+                    className="px-4 py-2.5 rounded-full text-sm font-medium text-gray-700 dark:text-zinc-200 border border-gray-200 dark:border-zinc-700 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors"
                   >
-                    Close
+                    View Posted Jobs
                   </button>
                   <button
                     onClick={handleFindWorkers}
@@ -120,6 +143,11 @@ export default function PostJobModal({ isOpen, onClose }: PostJobModalProps) {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                {error && (
+                  <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 text-xs font-medium">
+                    {error}
+                  </div>
+                )}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-zinc-300 mb-1">
                     Job Title

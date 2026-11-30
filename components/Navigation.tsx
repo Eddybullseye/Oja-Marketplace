@@ -79,6 +79,15 @@ export const Navigation = React.memo(function Navigation() {
             Bookings
           </Link>
           <Link
+            href="/posted-jobs"
+            className={`text-sm font-medium transition-colors ${pathname === '/posted-jobs'
+              ? 'text-primary dark:text-teal-400 font-bold'
+              : 'text-gray-600 dark:text-zinc-400 hover:text-primary dark:hover:text-teal-400'
+              }`}
+          >
+            Posted Jobs
+          </Link>
+          <Link
             href="/messages"
             id="tour-buyer-messages-desktop"
             className={`text-sm font-medium transition-colors ${pathname === '/messages'

@@ -157,3 +157,65 @@ export const deleteAccount = () =>
 
 // ─── WebSocket (Chat) ─────────────────────────────────────────────────────────
 export const WS_URL = process.env.NEXT_PUBLIC_WS_URL ?? 'ws://localhost:3001';
+
+// ─── Posted Jobs ─────────────────────────────────────────────────────────────
+
+export interface JobApplication {
+    id: string;
+    jobId: string;
+    workerId: string;
+    workerName: string;
+    workerEmail?: string;
+    message: string;
+    proposedBudget?: number;
+    status: 'pending' | 'accepted' | 'rejected';
+    createdAt: string;
+}
+
+export interface PostedJob {
+    id: string;
+    buyerId: string;
+    buyerName: string;
+    title: string;
+    category: string;
+    location: string;
+    budget?: number;
+    scheduledDate?: string;
+    description?: string;
+    status: 'open' | 'assigned' | 'closed';
+    applications: JobApplication[];
+    createdAt: string;
+}
+
+export interface CreatePostedJobPayload {
+    buyerId?: string;
+    buyerName?: string;
+    title: string;
+    category: string;
+    location: string;
+    budget?: number;
+    scheduledDate?: string;
+    description?: string;
+}
+
+/** POST /api/v1/jobs — post a new job */
+export const createPostedJob = (payload: CreatePostedJobPayload) =>
+    request<PostedJob>('/jobs', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+    });
+
+/** GET /api/v1/jobs/my — list buyer's posted jobs and applications */
+export const getMyPostedJobs = (buyerId?: string) =>
+    request<PostedJob[]>(`/jobs/my${buyerId ? `?buyerId=${encodeURIComponent(buyerId)}` : ''}`);
+
+/** PATCH /api/v1/jobs/:id/applications/:appId — accept or reject a worker application */
+export const updateJobApplicationStatus = (
+    jobId: string,
+    appId: string,
+    status: 'accepted' | 'rejected',
+) =>
+    request<JobApplication>(`/jobs/${jobId}/applications/${appId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+    });
