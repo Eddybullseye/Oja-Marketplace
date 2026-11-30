@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
+import PostJobModal from '@/components/PostJobModal';
 import {
   Search,
   Bell,
@@ -15,6 +16,7 @@ import {
 export const Navigation = React.memo(function Navigation() {
   const pathname = usePathname();
   const { logout, user } = useAuth();
+  const [isPostJobOpen, setIsPostJobOpen] = useState(false);
 
   return (
     <>
@@ -86,7 +88,11 @@ export const Navigation = React.memo(function Navigation() {
           >
             Messages
           </Link>
-          <button id="tour-buyer-post-job-desktop" className="bg-accent hover:bg-orange-500 text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-all shadow-sm hover:shadow active:scale-95">
+          <button
+            id="tour-buyer-post-job-desktop"
+            onClick={() => setIsPostJobOpen(true)}
+            className="bg-accent hover:bg-orange-500 text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-all shadow-sm hover:shadow active:scale-95"
+          >
             Post a Job
           </button>
           <div className="flex items-center gap-4 border-l border-gray-200 dark:border-zinc-800 pl-6 ml-2">
@@ -129,6 +135,8 @@ export const Navigation = React.memo(function Navigation() {
           <Search className="w-5 h-5 text-gray-700 dark:text-zinc-350" />
         </div>
       </header>
+
+      <PostJobModal isOpen={isPostJobOpen} onClose={() => setIsPostJobOpen(false)} />
     </>
   );
 });
